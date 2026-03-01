@@ -1,0 +1,11 @@
+# Development and testing
+-r requirements.txt
+pytest>=8.0
+pytest-asyncio>=0.24
+pytest-cov>=4.0
+ruff>=0.8
+mypy>=1.11
+
+# Optional: Celery for background tasks (alternative to FastAPI BackgroundTasks)
+# celery[redis]>=5.4
+# redis>=5.0

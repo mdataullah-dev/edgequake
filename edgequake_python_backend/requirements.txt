@@ -1,0 +1,40 @@
+# EdgeQuake Python Backend — production dependencies
+# Install: pip install -r requirements.txt
+# For editable dev install use: pip install -e ".[dev]"
+
+# Async runtime & HTTP
+anyio>=4.0
+httpx[http2]>=0.27.0
+
+# Web framework & API
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+
+# Validation & config
+pydantic>=2.0
+pydantic-settings>=2.0
+
+# PostgreSQL (async) + pgvector
+asyncpg>=0.29.0
+pgvector>=0.3.0
+
+# LLM & embeddings
+openai>=1.0.0
+
+# Auth (JWT, Argon2)
+python-jose[cryptography]>=3.3.0
+argon2-cffi>=23.1.0
+passlib[argon2]>=1.7.4
+
+# PDF extraction (1:1 with Rust backend)
+pypdfium2>=4.0.0
+pdf2image>=1.17.0
+Pillow>=10.0.0
+
+# Utilities
+python-dotenv>=1.0.0
+structlog>=24.0.0
+uuid7>=0.1.0
+tiktoken>=0.7.0
+regex>=2024.0.0
+python-multipart>=0.0.6

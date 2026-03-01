@@ -1,0 +1,117 @@
+# Prometheus metrics endpoint (1:1 with Rust handlers/metrics)
+
+from __future__ import annotations
+
+from fastapi import APIRouter
+from fastapi.responses import PlainTextResponse
+
+router = APIRouter(tags=["Observability"])
+
+PROMETHEUS_PLACEHOLDER = r"""# HELP edgequake_info EdgeQuake version information
+# TYPE edgequake_info gauge
+edgequake_info{version="0.1.0"} 1
+
+# HELP edgequake_http_requests_total Total HTTP requests
+# TYPE edgequake_http_requests_total counter
+edgequake_http_requests_total{method="GET",path="/health",status="200"} 0
+edgequake_http_requests_total{method="GET",path="/ready",status="200"} 0
+edgequake_http_requests_total{method="POST",path="/api/v1/documents",status="200"} 0
+edgequake_http_requests_total{method="POST",path="/api/v1/query",status="200"} 0
+
+# HELP edgequake_http_request_duration_seconds HTTP request duration in seconds
+# TYPE edgequake_http_request_duration_seconds histogram
+edgequake_http_request_duration_seconds_bucket{le="0.01"} 0
+edgequake_http_request_duration_seconds_bucket{le="0.05"} 0
+edgequake_http_request_duration_seconds_bucket{le="0.1"} 0
+edgequake_http_request_duration_seconds_bucket{le="0.5"} 0
+edgequake_http_request_duration_seconds_bucket{le="1.0"} 0
+edgequake_http_request_duration_seconds_bucket{le="5.0"} 0
+edgequake_http_request_duration_seconds_bucket{le="+Inf"} 0
+edgequake_http_request_duration_seconds_sum 0
+edgequake_http_request_duration_seconds_count 0
+
+# HELP edgequake_http_requests_in_flight Current number of HTTP requests being processed
+# TYPE edgequake_http_requests_in_flight gauge
+edgequake_http_requests_in_flight 0
+
+# HELP edgequake_documents_total Total documents by status
+# TYPE edgequake_documents_total counter
+edgequake_documents_total{status="uploaded"} 0
+edgequake_documents_total{status="indexed"} 0
+edgequake_documents_total{status="failed"} 0
+
+# HELP edgequake_documents_processing_duration_seconds Document processing duration
+# TYPE edgequake_documents_processing_duration_seconds histogram
+edgequake_documents_processing_duration_seconds_bucket{le="1.0"} 0
+edgequake_documents_processing_duration_seconds_bucket{le="5.0"} 0
+edgequake_documents_processing_duration_seconds_bucket{le="10.0"} 0
+edgequake_documents_processing_duration_seconds_bucket{le="30.0"} 0
+edgequake_documents_processing_duration_seconds_bucket{le="60.0"} 0
+edgequake_documents_processing_duration_seconds_bucket{le="+Inf"} 0
+edgequake_documents_processing_duration_seconds_sum 0
+edgequake_documents_processing_duration_seconds_count 0
+
+# HELP edgequake_queries_total Total queries executed
+# TYPE edgequake_queries_total counter
+edgequake_queries_total{mode="local"} 0
+edgequake_queries_total{mode="global"} 0
+edgequake_queries_total{mode="hybrid"} 0
+edgequake_queries_total{mode="naive"} 0
+edgequake_queries_total{mode="mix"} 0
+
+# HELP edgequake_query_duration_seconds Query execution duration
+# TYPE edgequake_query_duration_seconds histogram
+edgequake_query_duration_seconds_bucket{le="0.1"} 0
+edgequake_query_duration_seconds_bucket{le="0.5"} 0
+edgequake_query_duration_seconds_bucket{le="1.0"} 0
+edgequake_query_duration_seconds_bucket{le="5.0"} 0
+edgequake_query_duration_seconds_bucket{le="10.0"} 0
+edgequake_query_duration_seconds_bucket{le="+Inf"} 0
+edgequake_query_duration_seconds_sum 0
+edgequake_query_duration_seconds_count 0
+
+# HELP edgequake_tasks_total Total background tasks by status
+# TYPE edgequake_tasks_total counter
+edgequake_tasks_total{status="pending"} 0
+edgequake_tasks_total{status="running"} 0
+edgequake_tasks_total{status="completed"} 0
+edgequake_tasks_total{status="failed"} 0
+edgequake_tasks_total{status="cancelled"} 0
+
+# HELP edgequake_task_queue_size Current number of tasks in queue
+# TYPE edgequake_task_queue_size gauge
+edgequake_task_queue_size 0
+
+# HELP edgequake_llm_requests_total Total LLM requests
+# TYPE edgequake_llm_requests_total counter
+edgequake_llm_requests_total{provider="openai"} 0
+edgequake_llm_requests_total{provider="mock"} 0
+
+# HELP edgequake_llm_tokens_total Total tokens used
+# TYPE edgequake_llm_tokens_total counter
+edgequake_llm_tokens_total{type="prompt"} 0
+edgequake_llm_tokens_total{type="completion"} 0
+
+# HELP edgequake_storage_operations_total Total storage operations
+# TYPE edgequake_storage_operations_total counter
+edgequake_storage_operations_total{type="kv",operation="read"} 0
+edgequake_storage_operations_total{type="kv",operation="write"} 0
+edgequake_storage_operations_total{type="vector",operation="search"} 0
+edgequake_storage_operations_total{type="vector",operation="upsert"} 0
+edgequake_storage_operations_total{type="graph",operation="query"} 0
+edgequake_storage_operations_total{type="graph",operation="write"} 0
+
+# HELP edgequake_graph_entities_total Total entities in knowledge graph
+# TYPE edgequake_graph_entities_total gauge
+edgequake_graph_entities_total 0
+
+# HELP edgequake_graph_relationships_total Total relationships in knowledge graph
+# TYPE edgequake_graph_relationships_total gauge
+edgequake_graph_relationships_total 0
+"""
+
+
+@router.get("/metrics", response_class=PlainTextResponse)
+async def get_metrics() -> str:
+    """GET /metrics — Prometheus text format (1:1 with Rust get_metrics)."""
+    return PROMETHEUS_PLACEHOLDER
